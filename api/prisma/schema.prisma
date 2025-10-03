@@ -1,0 +1,57 @@
+generator client {
+provider = "prisma-client-js"
+}
+
+
+datasource db {
+provider = "postgresql"
+url = env("DATABASE_URL")
+}
+
+
+model User {
+id String @id @default(cuid())
+name String
+email String @unique
+passwordHash String
+role Role @default(CLIENT)
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+transactions Transaction[]
+}
+
+
+enum Role {
+ADMIN
+CLIENT
+}
+
+
+model Transaction {
+id String @id @default(cuid())
+numero String
+tipo Tipo
+destino String
+valor Int
+observaciones String?
+estado Estado @default(PENDIENTE)
+soporteUrl String?
+userId String
+user User @relation(fields: [userId], references: [id])
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+}
+
+
+enum Tipo {
+TRANSFERENCIA
+RECARGA
+FACTURA
+}
+
+
+enum Estado {
+PENDIENTE
+APROBADA
+RECHAZADA
+}
